@@ -9,5 +9,5 @@ css = existsSync(new URL("assets/danavf.woff", d)) ? put(css, "assets/danavf.wof
 h = put(h, '<link rel="stylesheet" href="style.css">', `<style>${css}</style>`);
 h = put(h, "assets/crate.webp", A.crate);
 h = put(h, '<script src="icons.js"></script>', `<script>window.ASSETS=${JSON.stringify(A)};\n${t("icons.js")}</script>`);
-for (const f of ["data.js", "app.js"]) h = put(h, `<script src="${f}"></script>`, `<script>${t(f)}</script>`);
+for (const f of ["qr.js", "data.js", "app.js"]) h = put(h, `<script src="${f}"></script>`, `<script>${t(f)}</script>`);
 writeFileSync(new URL("barbarkon.html", d), h);

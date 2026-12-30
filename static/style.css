@@ -174,3 +174,26 @@ input::placeholder{color:var(--mute);font-weight:500;opacity:1}
 .empty{text-align:center;padding:26px 16px}.empty img{width:110px;margin:0 auto 10px}
 @media(max-width:1000px){.top p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* additions: buy by stall, keypad, receipt, night account, labels */
+.g{flex:1}.btn{background:var(--y);color:var(--on-y)}.btn.m{background:var(--btn);color:var(--on-btn)}.btn.w{background:var(--soft);color:var(--ink)}.btn.f{width:100%}.btn.d{color:var(--bad)}
+.scr>.btn.w,.scr>.two>.btn.w{background:var(--card);box-shadow:var(--sh)}
+.two .btn{padding:0 10px;white-space:nowrap}
+.card.w,.tag.o{background:light-dark(#fff0c9,#3b2d0c);color:light-dark(#784900,#ffd074)}.card.w{font-weight:700;box-shadow:none}.warn{color:light-dark(#8a5400,#ffc85c)}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.tile .st button{flex:1 1 32px;max-width:44px}
+.rb u.n{top:-5px;inset-inline-end:-5px;width:auto;min-width:22px;height:22px;border-radius:11px;color:#fff;background:#c8213c;font-size:13px;font-weight:800;text-decoration:none;display:grid;place-items:center;border:0}
+.st button{height:42px;width:42px}.card .av.q{background:var(--soft);color:var(--ink)}
+.scr .stack .chip{box-shadow:none}
+textarea{width:100%;border:2px solid transparent;border-radius:20px;background:var(--soft);padding:13px 16px;font-weight:500;font-size:16px;resize:none;display:block;font-family:inherit;color:inherit}.scr>textarea{background:var(--card);box-shadow:var(--sh)}textarea::placeholder{color:var(--mute);opacity:1}
+.sheet .card{background:var(--soft);box-shadow:none}.sheet .card.w{background:light-dark(#fff0c9,#3b2d0c)}.sheet .card .st{background:var(--card)}.sheet .card .st button{background:var(--soft)}.sheet .rows>*+*{border-color:light-dark(#d6dfcd,#2f4a3d)}
+.trio{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px}.trio button{border:2px solid transparent;border-radius:20px;padding:8px 13px;background:var(--soft)}.trio small{display:block;font-size:14px;color:var(--mute);font-weight:600}.trio b{font-size:22px;font-weight:900;line-height:1.35;display:block;white-space:nowrap}.trio [aria-pressed=true]{border-color:light-dark(#0f3d2e,#c9f158);background:var(--card)}
+.key{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;direction:ltr}.key button{min-height:50px;border-radius:18px;background:var(--soft);font-size:22px;font-weight:800;display:grid;place-items:center}.key button:active{transform:scale(.96)}.key .q{font-size:18px;background:light-dark(#e6f7b8,#31501f);color:light-dark(#23420c,#d8f98a)}
+.sheet>.key+.btn{position:sticky;bottom:0;z-index:1}
+.phone.xl .scr,.phone.xl .foot,.phone.xl .sheet,.phone.xl .pan{zoom:1.14}
+.nav,.foot{order:2}
+.toast{position:static;transform:none;align-self:center;flex:none;order:1;margin:8px 12px 10px;padding:8px 20px;min-height:52px;max-width:calc(100% - 24px);white-space:normal}
+.nav~.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:94px;margin:0;width:max-content}.toast button{margin-inline:8px -12px;min-height:40px;padding:0 15px;border-radius:99px;background:var(--y);color:var(--on-y);font-weight:800;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.nav~.toast{animation:none}.sheet .toast{position:sticky;bottom:0;margin:0}
+.ph{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border-radius:20px;background:var(--soft);font-weight:700;cursor:pointer;overflow:hidden}.ph input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.ph:focus-within{outline:3px solid #1f6fff}.ph img,.shot{width:68px;height:46px;object-fit:cover;border-radius:12px}.ph.on{background:var(--ok-bg);color:var(--ok)}
+.lab{background:#fff;color:#000;border-radius:26px;padding:16px;display:grid;grid-template-columns:1fr 104px;gap:4px 12px;align-items:center;box-shadow:var(--sh)}.lab strong{font-size:44px;font-weight:900;line-height:1.15}.lab b{font-size:20px;font-weight:800}.lab span{font-size:15px}.lab svg{width:104px;height:104px;grid-row:1/4;grid-column:2}
+.empty img{width:150px}
