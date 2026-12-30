@@ -1,16 +1,15 @@
 /* فونت دانا: فایل danavf.woff را در پوشهٔ assets بگذارید؛ تا آن وقت وزیرمتن نشان داده می‌شود */
 @font-face{font-family:Dana;src:url(assets/danavf.woff) format("woff");font-weight:10 990;font-display:swap}
 @font-face{font-family:Vazirmatn;src:url(assets/Vazirmatn-wght.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;
+/* همیشه تیره؛ به تنظیم گوشی وابسته نیست */
+:root{color-scheme:only dark;
   --pine:#0f3d2e;--deep:#07241a;--y:#c9f158;--on-y:#0b2f22;--mango:#ffb300;
   --bg:light-dark(#f3f6ee,#081510);--card:light-dark(#fff,#11241c);--soft:light-dark(#eaf0e3,#1c342a);
   --ink:light-dark(#0c2a1f,#eff6ec);--mute:light-dark(#587066,#9db5a8);--line:light-dark(#e3eadc,#21392e);
   --btn:light-dark(#0f3d2e,#eff6ec);--on-btn:light-dark(#fff,#0b2f22);
   --ok:light-dark(#14713a,#8fe0a4);--ok-bg:light-dark(#dbf5dc,#17402a);--bad:light-dark(#b81f3c,#ff9dab);--bad-bg:light-dark(#fde4e8,#471d28);
-  --glow:light-dark(linear-gradient(200deg,#d6f2c4 0,#fbf3c4 45%,transparent 100%),linear-gradient(200deg,#174a36 0,#0d2a1f 50%,transparent 100%));
   --dk:radial-gradient(130% 120% at 18% 20%,#2d8059 0,#14543c 42%,#0b3325 100%);
   --sh:0 1px 2px light-dark(#0f3d2e0d,#0000),0 16px 30px -22px light-dark(#0f3d2e59,#000)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(90% 80% at 50% 0,#1c6247 0,#0d3a2a 48%,#06180f 100%) fixed;color:var(--ink);font:500 16px/1.5 Dana,Vazirmatn,Tahoma,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
@@ -43,7 +42,6 @@ body.solo .scr>*,body.solo .foot>*{width:100%;margin-inline:auto}
 .scr{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 18px 26px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
 .scr>*{flex:none}.scr::-webkit-scrollbar{display:none}
 .scr.nv{padding-bottom:104px}
-.scr.glow{background:linear-gradient(transparent 25%,var(--bg)) top/100% 340px no-repeat,var(--glow) top/100% 340px no-repeat}
 .in{animation:in .28s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(12px)}}
 .head{display:flex;align-items:center;gap:12px;min-height:46px}
 .head h1{font-size:22px;font-weight:800;flex:1;line-height:1.25}

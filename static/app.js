@@ -167,7 +167,7 @@ const V = {
     <button class="hero" data-a="${now[2]}"><span class="tag">امشب</span><span class="big">${now[0]}</span>${load(now[3])}<span class="gl"><span class="g">${bar(now[3])}<span class="row"><b>${now[1]}</b><span>${fa(kgOf(ls.map((l) => l.id)))} کیلو</span></span></span><span class="rb">${ic("arrow-left")}</span></span></button>
     ${h ? "" : `<div class="quick"><button data-a="new"><span>${ic("plus")}</span>لیست</button><button data-a="go:send"><span>${ic("truck")}</span>وانت</button><button data-a="go:night"><span>${ic("receipt-text")}</span>تسویه</button><button data-a="go:prices"><span>${ic("trending-up")}</span>قیمت‌ها</button></div>`}
     ${t && !h && n.length + r.length ? `<button class="card row" data-a="go:track:${t.id}"><span class="av">${ic("truck")}</span><span class="g"><b>لیست ${nm(L(t.lists[0]).n)}</b><span class="sub">${t.st === "search" ? "منتظر راننده" : loaded(t) ? "در راه مشتری" : "در حال بارگیری"}</span></span>${ic("chevron-left", "s")}</button>` : ""}
-    <h2>لیست‌ها</h2>${ls.map((l) => { const c = S.customers[l.c], m = l.items.filter(([q, x]) => got(l.id, q) < x).length; return `<button class="card lc" data-a="go:list:${l.id}"><span class="nm">${nm(l.n)}</span><span><b>${nm(c.n)}</b><span class="pics">${l.items.slice(0, 5).map(([q]) => pic(q, "")).join("")}</span></span><span class="tag ${m ? "" : "good"}">${stage(l) === 2 ? "در راه" : m ? `${fa(m)} مانده` : "کامل"}</span>${bar(ratio(l))}</button>`; }).join("") || `<div class="card empty">${pic("crate", "")}<b>لیستی ندارید</b></div>`}`, "glow");
+    <h2>لیست‌ها</h2>${ls.map((l) => { const c = S.customers[l.c], m = l.items.filter(([q, x]) => got(l.id, q) < x).length; return `<button class="card lc" data-a="go:list:${l.id}"><span class="nm">${nm(l.n)}</span><span><b>${nm(c.n)}</b><span class="pics">${l.items.slice(0, 5).map(([q]) => pic(q, "")).join("")}</span></span><span class="tag ${m ? "" : "good"}">${stage(l) === 2 ? "در راه" : m ? `${fa(m)} مانده` : "کامل"}</span>${bar(ratio(l))}</button>`; }).join("") || `<div class="card empty">${pic("crate", "")}<b>لیستی ندارید</b></div>`}`);
   },
   stall: (p) => {
     const n = left();
@@ -258,7 +258,7 @@ const V = {
     return page(p, `<div class="head"><span class="av">${w[0]}</span><h1>${w}<small>${ROLES[p.role]}</small></h1></div>
     ${b ? `<div class="card rows">${link("go:prices", "trending-up", "قیمت امروز")}${link("go:report", "chart-column", "بیشترین خریدها")}${link("go:helper", "user-cog", "دستیار خرید")}${link("go:plans", "crown", "اشتراک", "۹ روز مانده")}</div>` : ""}
     ${p.role === "driver" ? `<div class="card rows">${line("id-card", "پلاک", plate(S.drivers.f.pl))}${line("star", "امتیاز", fa(S.drivers.f.star))}</div>` : ""}
-    <div class="card rows">${sw("lg", p.lg, "type", "نوشتهٔ درشت‌تر")}${sw("night", isDark(), "moon", "حالت شب")}${b ? sw("offline", S.off, "wifi-off", "آزمایش بدون اینترنت") : ""}</div>
+    <div class="card rows">${sw("lg", p.lg, "type", "نوشتهٔ درشت‌تر")}${b ? sw("offline", S.off, "wifi-off", "آزمایش بدون اینترنت") : ""}</div>
     <div class="card rows">${link("sheet:support", "headphones", "پشتیبانی")}${b ? link("sheet:invite", "gift", "دعوت همکار") : ""}</div>
     <h2>دیدن نقش‌های دیگر</h2><div class="chips" style="flex-wrap:wrap">${Object.entries(ROLES).map(([r, t]) => chip(`role:${r}`, p.role === r, t)).join("")}</div>
     <div class="two">${btn("reset", `${ic("repeat", "s")}شروع دوباره`, "w m f")}${btn("out", `${ic("log-out", "s")}خروج`, "w m f d")}</div>`);
@@ -300,7 +300,7 @@ const V = {
     const l = S.lists.filter((x) => x.c === "h").at(-1), g = l ? stage(l) : 0, t = l && tripOf(l.id), sel = p.f.sel || {}, n = Object.keys(sel).length, cl = l && S.claims.filter((c) => c.l === l.id).at(-1);
     return scr(`<div class="head"><span class="av">ح</span><h1>${nm(S.customers.h.n)}</h1>${ask("shome")}</div>
     ${l ? `<div class="card stack"><div class="row"><span class="g"><span class="sub">سفارش امشب</span><b style="font-size:21px;font-weight:800">${["ثبت شد", "در حال خرید", "در راه شماست", "تحویل شد"][g]}</b></span><span class="pics">${l.items.slice(0, 4).map(([q]) => pic(q, "")).join("")}</span></div><ul class="steps">${["ثبت", "خرید", "راه", "تحویل"].map((x, i) => `<li class="${i <= g ? "on" : ""}">${x}</li>`).join("")}</ul>${t && t.st === "go" ? `<div class="row"><span class="g">کد تحویل برای راننده</span><b class="code">${fad(t.code[t.lists.indexOf(l.id)])}</b></div>${btn(`go:track:${t.id}`, `${ic("map-pin")}دیدن وانت`)}` : ""}${g === 3 ? (cl ? `<span class="tag ${{ new: "o", ok: "good", no: "r" }[cl.st]}">کسری: ${{ new: "منتظر جواب خریدار", ok: "قبول شد و از حساب کم شد", no: "قبول نشد" }[cl.st]}</span>` : btn(`sheet:short:${l.id}`, "بار کم یا خراب بود", "w m f")) : ""}</div>` : ""}
-    <h2>سفارش جدید<button data-a="again">${ic("repeat", "s")}مثل همیشه</button></h2>${tiles(sel)}`, n ? "glow" : "nv glow") + (n ? foot(btn("shoporder", `ثبت سفارش، ${fa(n)} قلم`)) : nav(p));
+    <h2>سفارش جدید<button data-a="again">${ic("repeat", "s")}مثل همیشه</button></h2>${tiles(sel)}`, n ? "" : "nv") + (n ? foot(btn("shoporder", `ثبت سفارش، ${fa(n)} قلم`)) : nav(p));
   },
   sacc: (p) => page(p, `<div class="head"><h1>حساب من</h1></div><div class="card dk"><span>بدهی به امیر صالحی</span><p class="big">${fa(Math.max(0, owes("h")))} <small>تومان</small></p></div><div class="card rows">${S.pays.filter((x) => x.to === "h").map((x) => line("wallet", x.n || "پرداخت", mil(x.a), "ok")).join("")}${S.buys.filter((b) => L(b.l).c === "h").map((b) => `<div class="row">${pic(b.p)}<b class="g">${fa(net(b))} ${P[b.p].u} ${P[b.p].n}</b><span class="num">${b.price ? mil(amt(b)) : "بدون قیمت"}</span></div>`).join("")}${line("handshake", "حق خرید", mil(fee("h")))}${line("file-text", "ماندهٔ قبلی", mil(S.customers.h.open))}</div>`),
 
@@ -309,7 +309,7 @@ const V = {
     const w = S.buys.filter((b) => b.v === "a" && !b.ok && !b.no);
     return page(p, `<div class="head"><span class="av">ح</span><h1>${S.vendors.a.n}<small>${S.vendors.a.at}</small></h1>${ask("vhome")}</div><div class="card dk"><span>طلب شما</span><p class="big">${mil(debt("a"))} <small>تومان</small></p></div>
     ${w.length ? `<h2>این خریدها درست است؟</h2>${w.map((b) => `<div class="card stack"><div class="row">${pic(b.p)}<span class="g"><b>${fa(net(b))} ${P[b.p].u} ${P[b.p].n}</b><span class="sub">امیر صالحی، ${fa(kgNet(b))} کیلو</span></span><span class="num">${b.price ? mil(amt(b)) : "بدون قیمت"}</span></div><div class="two a">${btn(`vok:${b.id}`, "درست است", "m f")}${btn(`vno:${b.id}`, "اشتباه", "w m f")}</div></div>`).join("")}` : ""}
-    <h2>قیمت امروز من</h2><div class="card rows">${Object.entries(S.vp.a).map(([k, v]) => `<div class="row">${pic(k)}<b class="g">${P[k].n}</b><span style="width:164px">${step(`vp:${k}`, fa(v))}</span></div>`).join("")}</div>`, "glow");
+    <h2>قیمت امروز من</h2><div class="card rows">${Object.entries(S.vp.a).map(([k, v]) => `<div class="row">${pic(k)}<b class="g">${P[k].n}</b><span style="width:164px">${step(`vp:${k}`, fa(v))}</span></div>`).join("")}</div>`);
   },
   vacc: (p) => page(p, `<div class="head"><h1>طلب</h1></div><div class="card dk"><span>امیر صالحی</span><p class="big">${mil(debt("a"))} <small>تومان</small></p></div><div class="card rows">${S.pays.filter((x) => x.to === "a").map((x) => line("wallet", "دریافت", mil(x.a), "ok")).join("")}${S.buys.filter((b) => b.v === "a").slice().reverse().map((b) => `<div class="row">${pic(b.p)}<span class="g"><b>${fa(net(b))} ${P[b.p].u} ${P[b.p].n}</b><span class="tag ${state(b)[1]}">${b.no ? "اعتراض دارید" : state(b)[0]}</span></span><span class="num">${b.price ? mil(amt(b)) : "بدون قیمت"}</span></div>`).join("")}</div>`),
 
@@ -371,7 +371,6 @@ const toast = (p, t, undo) => { p.t = t; p.un = undo || ""; clearTimeout(p.tm); 
 const tell = (role, t) => phones.filter((q) => q.role === role).forEach((q) => toast(q, t));
 const go = (p, s, a = "", f = {}) => { p.h.push([p.s, p.a, p.f]); Object.assign(p, { s, a, f, sh: null, in: 1, t: "", un: "" }); };
 const root = (p, s) => Object.assign(p, { s, a: "", f: {}, h: [], sh: null, in: 1, t: "", un: "" });
-const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; };
 const next = (t) => {
   t.i++; t.at = Date.now(); buzz();
   if (t.i >= stops(t).length) { t.st = "done"; t.i = stops(t).length; if (t.who === "f") S.week[6] = Math.round((S.week[6] + t.price / 1e6) * 100) / 100; tell("buyer", "بار تحویل شد"); tell("shop", "سفارش تحویل شد"); }
@@ -395,7 +394,6 @@ const A = {
   out: (p) => root(p, "hi"),
   reset: () => { S = seed(); for (const k in pos) delete pos[k]; phones.forEach((q) => { root(q, HOME[q.role]); toast(q, "از اول شروع شد"); }); },
   lg: (p) => { p.lg = !p.lg; },
-  night: () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; },
   offline: (p) => { S.off = !S.off; if (!S.off) { const n = S.buys.filter((b) => b.q).length; S.buys.forEach((b) => delete b.q); if (n) toast(p, `${fa(n)} خرید ارسال شد`); } },
   sheet: (p, s, a) => { p.t = p.un = ""; p.sh = [s, a]; p.f.pay = 0; p.f.warn = ""; p.f.fresh = 1; p.f.on = s === "pay" ? "pay" : s === "price" ? "late" : ""; if (s === "price") p.f.late = priceOf(B(a).p, B(a).v); if (s === "short") p.f.cl = {}; p.shin = 1; },
   close: (p) => { p.sh = null; },
@@ -564,7 +562,6 @@ addEventListener("keydown", (e) => {
   else if (p.f.on && /^[0-9۰-۹]$|^Backspace$/.test(e.key) && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); A.key(p, e.key === "Backspace" ? "del" : en(e.key)); draw(); }
 });
 addEventListener("resize", layout);
-matchMedia("(prefers-color-scheme:dark)").addEventListener("change", draw);
 
 /* when no driver phone is on screen (or the driver declined), the trip moves by itself */
 setInterval(() => {
