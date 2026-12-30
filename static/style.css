@@ -195,3 +195,12 @@ textarea{width:100%;border:2px solid transparent;border-radius:20px;background:v
 .ph{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border-radius:20px;background:var(--soft);font-weight:700;cursor:pointer;overflow:hidden}.ph input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.ph:focus-within{outline:3px solid #1f6fff}.ph img,.shot{width:68px;height:46px;object-fit:cover;border-radius:12px}.ph.on{background:var(--ok-bg);color:var(--ok)}
 .lab{background:#fff;color:#000;border-radius:26px;padding:16px;display:grid;grid-template-columns:1fr 104px;gap:4px 12px;align-items:center;box-shadow:var(--sh)}.lab strong{font-size:44px;font-weight:900;line-height:1.15}.lab b{font-size:20px;font-weight:800}.lab span{font-size:15px}.lab svg{width:104px;height:104px;grid-row:1/4;grid-column:2}
 .empty img{width:150px}
+
+/* page header: bare icons at the sides, the title or tonight's state in the middle */
+.scr>.head{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px}
+.scr>.head>h1{grid-column:2;text-align:center}
+.scr>.head>.rb{background:none;box-shadow:none}.scr>.head>.rb .i{width:25px;height:25px}
+.scr>.head>.rb:first-child{margin-inline-start:-10px}.scr>.head>h1~*{justify-self:end}.scr>.head>h1~.rb{margin-inline-end:-10px}
+.scr>.head>.rb u{top:9px;right:auto;left:24px;width:8px;height:8px;box-sizing:content-box;border-color:var(--bg)}
+.scr>.head>h1.pill{justify-self:center;max-width:100%;display:flex;align-items:center;gap:9px;height:44px;padding:0 18px;border-radius:99px;background:#15261e;box-shadow:inset 0 0 0 1px #ffffff12;font-size:16px;line-height:1.5}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.on::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--y);box-shadow:0 0 0 4px #c9f15830;flex:none}

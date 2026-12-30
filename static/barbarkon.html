@@ -204,6 +204,15 @@ textarea{width:100%;border:2px solid transparent;border-radius:20px;background:v
 .ph{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border-radius:20px;background:var(--soft);font-weight:700;cursor:pointer;overflow:hidden}.ph input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.ph:focus-within{outline:3px solid #1f6fff}.ph img,.shot{width:68px;height:46px;object-fit:cover;border-radius:12px}.ph.on{background:var(--ok-bg);color:var(--ok)}
 .lab{background:#fff;color:#000;border-radius:26px;padding:16px;display:grid;grid-template-columns:1fr 104px;gap:4px 12px;align-items:center;box-shadow:var(--sh)}.lab strong{font-size:44px;font-weight:900;line-height:1.15}.lab b{font-size:20px;font-weight:800}.lab span{font-size:15px}.lab svg{width:104px;height:104px;grid-row:1/4;grid-column:2}
 .empty img{width:150px}
+
+/* page header: bare icons at the sides, the title or tonight's state in the middle */
+.scr>.head{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px}
+.scr>.head>h1{grid-column:2;text-align:center}
+.scr>.head>.rb{background:none;box-shadow:none}.scr>.head>.rb .i{width:25px;height:25px}
+.scr>.head>.rb:first-child{margin-inline-start:-10px}.scr>.head>h1~*{justify-self:end}.scr>.head>h1~.rb{margin-inline-end:-10px}
+.scr>.head>.rb u{top:9px;right:auto;left:24px;width:8px;height:8px;box-sizing:content-box;border-color:var(--bg)}
+.scr>.head>h1.pill{justify-self:center;max-width:100%;display:flex;align-items:center;gap:9px;height:44px;padding:0 18px;border-radius:99px;background:#15261e;box-shadow:inset 0 0 0 1px #ffffff12;font-size:16px;line-height:1.5}
+.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.on::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--y);box-shadow:0 0 0 4px #c9f15830;flex:none}
 </style>
 </head>
 <body>
@@ -2753,6 +2762,8 @@ const tiles = (sel) => `<div class="tiles">${Object.keys(P).map((k) => `<div cla
 const vehs = (cur, a, kg = 0) => `<div class="veh">${Object.entries(VEH).map(([k, v]) => `<button data-a="${a}:${k}" aria-pressed="${cur === k}" ${kg > v.cap ? "disabled" : ""}>${pic(k, "")}${v.n}<small>تا ${fa(v.cap)} کیلو</small></button>`).join("")}</div>`;
 const call = (c = "") => `<button class="rb ${c}" data-a="say:در نسخهٔ نمایشی تماس گرفته نمی‌شود" aria-label="تماس">${ic("phone")}</button>`;
 const sw = (a, on, i, t, s = "") => `<button class="row" role="switch" aria-checked="${!!on}" data-a="${a}">${ic(i)}<span class="g"><b>${t}</b>${s && `<span class="sub">${s}</span>`}</span><span class="sw"><i></i></span></button>`;
+/* home header: me, tonight's state in a pill, one icon */
+const top3 = (t, x, live) => `<div class="head"><button class="rb" data-a="tab:me" aria-label="من">${ic("user")}</button><h1 class="pill ${live ? "on" : ""}"><span>${t}</span></h1>${x}</div>`;
 const link = (a, i, t, s = "") => `<button class="row" data-a="${a}">${ic(i)}<b class="g">${t}</b><span class="mute">${s}</span>${ic("chevron-left", "s")}</button>`;
 const line = (i, t, v, c = "") => `<div class="row">${ic(i)}<b class="g">${t}</b><span class="num ${c}">${v}</span></div>`;
 const shead = (t, s = "", x = "") => `<div class="head">${x}<h1>${t}${s && `<small>${s}</small>`}</h1><button class="rb" data-a="close" aria-label="بستن">${ic("x")}</button></div>`;
@@ -2813,7 +2824,7 @@ const V = {
   home: (p) => {
     const ls = openLists(), n = left(), r = ready(), t = active(), h = p.role === "helper", all = ls.filter((l) => !tripOf(l.id)), k = all.length ? sum(all, ratio) / all.length : 0, is = issues();
     const now = n.length ? [`${fa(n.length)} قلم مانده`, "شروع خرید", "tab:stall", k] : r.length && !h ? ["بار آماده است", "درخواست وانت", "go:send", 1] : t && !h ? [t.st === "search" ? "منتظر راننده" : "بار در راه است", "دیدن وانت", `go:track:${t.id}`, 1] : h ? ["خریدی نمانده", "دیدن خریدها", "tab:stall", 1] : ["لیستی نمانده", "بستن حساب امشب", "go:night", 0];
-    return page(p, `<div class="head"><span class="av">${h ? "د" : "ا"}</span><h1>${h ? "دستیار امیر" : "سلام امیر"}<small>${S.closed && !h ? "حساب امشب بسته شد" : `${fa(ls.length)} لیست برای امشب`}</small></h1>${ask("home")}${h ? "" : `<button class="rb" data-a="sheet:bell" aria-label="خبرها">${ic("bell")}${is.length ? `<u class="n">${fa(is.length)}</u>` : ""}</button>`}</div>
+    return page(p, `${top3(S.closed && !h ? "حساب امشب بسته شد" : `${fa(ls.length)} لیست برای امشب`, h ? "" : `<button class="rb" data-a="sheet:bell" aria-label="خبرها${is.length ? `، ${fa(is.length)} مورد` : ""}">${ic("bell")}${is.length ? "<u></u>" : ""}</button>`, h || !S.closed)}
     <button class="hero" data-a="${now[2]}"><span class="tag">امشب</span><span class="big">${now[0]}</span>${load(now[3])}<span class="gl"><span class="g">${bar(now[3])}<span class="row"><b>${now[1]}</b><span>${fa(kgOf(ls.map((l) => l.id)))} کیلو</span></span></span><span class="rb">${ic("arrow-left")}</span></span></button>
     ${h ? "" : `<div class="quick"><button data-a="new"><span>${ic("plus")}</span>لیست</button><button data-a="go:send"><span>${ic("truck")}</span>وانت</button><button data-a="go:night"><span>${ic("receipt-text")}</span>تسویه</button><button data-a="go:prices"><span>${ic("trending-up")}</span>قیمت‌ها</button></div>`}
     ${t && !h && n.length + r.length ? `<button class="card row" data-a="go:track:${t.id}"><span class="av">${ic("truck")}</span><span class="g"><b>لیست ${nm(L(t.lists[0]).n)}</b><span class="sub">${t.st === "search" ? "منتظر راننده" : loaded(t) ? "در راه مشتری" : "در حال بارگیری"}</span></span>${ic("chevron-left", "s")}</button>` : ""}
@@ -2905,11 +2916,11 @@ const V = {
   },
   me: (p) => {
     const b = p.role === "buyer", w = { buyer: "امیر صالحی", helper: "دستیار امیر", driver: S.drivers.f.n, shop: S.customers.h.n, vendor: S.vendors.a.n, admin: "مدیر باربارکن" }[p.role];
-    return page(p, `<div class="head"><span class="av">${w[0]}</span><h1>${w}<small>${ROLES[p.role]}</small></h1></div>
+    return page(p, `<div class="head"><h1>${w}<small>${ROLES[p.role]}</small></h1></div>
     ${b ? `<div class="card rows">${link("go:prices", "trending-up", "قیمت امروز")}${link("go:report", "chart-column", "بیشترین خریدها")}${link("go:helper", "user-cog", "دستیار خرید")}${link("go:plans", "crown", "اشتراک", "۹ روز مانده")}</div>` : ""}
     ${p.role === "driver" ? `<div class="card rows">${line("id-card", "پلاک", plate(S.drivers.f.pl))}${line("star", "امتیاز", fa(S.drivers.f.star))}</div>` : ""}
     <div class="card rows">${sw("lg", p.lg, "type", "نوشتهٔ درشت‌تر")}${b ? sw("offline", S.off, "wifi-off", "آزمایش بدون اینترنت") : ""}</div>
-    <div class="card rows">${link("sheet:support", "headphones", "پشتیبانی")}${b ? link("sheet:invite", "gift", "دعوت همکار") : ""}</div>
+    <div class="card rows">${HOME[p.role] === "home" ? link("sheet:help:home", "circle-help", "راهنما") : ""}${link("sheet:support", "headphones", "پشتیبانی")}${b ? link("sheet:invite", "gift", "دعوت همکار") : ""}</div>
     <h2>دیدن نقش‌های دیگر</h2><div class="chips" style="flex-wrap:wrap">${Object.entries(ROLES).map(([r, t]) => chip(`role:${r}`, p.role === r, t)).join("")}</div>
     <div class="two">${btn("reset", `${ic("repeat", "s")}شروع دوباره`, "w m f")}${btn("out", `${ic("log-out", "s")}خروج`, "w m f d")}</div>`);
   },
@@ -2948,7 +2959,7 @@ const V = {
   /* shopkeeper */
   shome: (p) => {
     const l = S.lists.filter((x) => x.c === "h").at(-1), g = l ? stage(l) : 0, t = l && tripOf(l.id), sel = p.f.sel || {}, n = Object.keys(sel).length, cl = l && S.claims.filter((c) => c.l === l.id).at(-1);
-    return scr(`<div class="head"><span class="av">ح</span><h1>${nm(S.customers.h.n)}</h1>${ask("shome")}</div>
+    return scr(`${top3(nm(S.customers.h.n), ask("shome"))}
     ${l ? `<div class="card stack"><div class="row"><span class="g"><span class="sub">سفارش امشب</span><b style="font-size:21px;font-weight:800">${["ثبت شد", "در حال خرید", "در راه شماست", "تحویل شد"][g]}</b></span><span class="pics">${l.items.slice(0, 4).map(([q]) => pic(q, "")).join("")}</span></div><ul class="steps">${["ثبت", "خرید", "راه", "تحویل"].map((x, i) => `<li class="${i <= g ? "on" : ""}">${x}</li>`).join("")}</ul>${t && t.st === "go" ? `<div class="row"><span class="g">کد تحویل برای راننده</span><b class="code">${fad(t.code[t.lists.indexOf(l.id)])}</b></div>${btn(`go:track:${t.id}`, `${ic("map-pin")}دیدن وانت`)}` : ""}${g === 3 ? (cl ? `<span class="tag ${{ new: "o", ok: "good", no: "r" }[cl.st]}">کسری: ${{ new: "منتظر جواب خریدار", ok: "قبول شد و از حساب کم شد", no: "قبول نشد" }[cl.st]}</span>` : btn(`sheet:short:${l.id}`, "بار کم یا خراب بود", "w m f")) : ""}</div>` : ""}
     <h2>سفارش جدید<button data-a="again">${ic("repeat", "s")}مثل همیشه</button></h2>${tiles(sel)}`, n ? "" : "nv") + (n ? foot(btn("shoporder", `ثبت سفارش، ${fa(n)} قلم`)) : nav(p));
   },
@@ -2957,7 +2968,7 @@ const V = {
   /* vendor */
   vhome: (p) => {
     const w = S.buys.filter((b) => b.v === "a" && !b.ok && !b.no);
-    return page(p, `<div class="head"><span class="av">ح</span><h1>${S.vendors.a.n}<small>${S.vendors.a.at}</small></h1>${ask("vhome")}</div><div class="card dk"><span>طلب شما</span><p class="big">${mil(debt("a"))} <small>تومان</small></p></div>
+    return page(p, `${top3(`${S.vendors.a.n}، ${S.vendors.a.at}`, ask("vhome"))}<div class="card dk"><span>طلب شما</span><p class="big">${mil(debt("a"))} <small>تومان</small></p></div>
     ${w.length ? `<h2>این خریدها درست است؟</h2>${w.map((b) => `<div class="card stack"><div class="row">${pic(b.p)}<span class="g"><b>${fa(net(b))} ${P[b.p].u} ${P[b.p].n}</b><span class="sub">امیر صالحی، ${fa(kgNet(b))} کیلو</span></span><span class="num">${b.price ? mil(amt(b)) : "بدون قیمت"}</span></div><div class="two a">${btn(`vok:${b.id}`, "درست است", "m f")}${btn(`vno:${b.id}`, "اشتباه", "w m f")}</div></div>`).join("")}` : ""}
     <h2>قیمت امروز من</h2><div class="card rows">${Object.entries(S.vp.a).map(([k, v]) => `<div class="row">${pic(k)}<b class="g">${P[k].n}</b><span style="width:164px">${step(`vp:${k}`, fa(v))}</span></div>`).join("")}</div>`);
   },
