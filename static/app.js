@@ -87,15 +87,16 @@ const back = (t, s = "", x = "") => `<div class="head"><button class="rb" data-a
 const chip = (a, on, t) => `<button class="chip" data-a="${a}" aria-pressed="${!!on}">${t}</button>`;
 const bar = (r) => `<div class="bar"><i style="width:${Math.min(1, r) * 100}%"></i></div>`;
 const step = (a, v) => `<div class="st"><button data-a="${a}:1" aria-label="بیشتر">${ic("plus")}</button><b>${v}</b><button data-a="${a}:-1" aria-label="کمتر">${ic("minus")}</button></div>`;
+/* the raised middle button is always the main job of the role */
 const NAV = {
-  buyer: [["home", "house", "خانه"], ["stall", "shopping-basket", "خرید"], ["acc", "wallet", "حساب"], ["me", "user", "من"]],
-  helper: [["home", "house", "خانه"], ["stall", "shopping-basket", "خرید"], ["me", "user", "من"]],
-  driver: [["dhome", "truck", "بار"], ["dpay", "wallet", "درآمد"], ["me", "user", "من"]],
-  shop: [["shome", "shopping-basket", "سفارش"], ["sacc", "wallet", "حساب"], ["me", "user", "من"]],
-  vendor: [["vhome", "store", "امروز"], ["vacc", "wallet", "طلب"], ["me", "user", "من"]],
+  buyer: [["home", "house", "خانه"], ["prices", "trending-up", "قیمت‌ها"], ["stall", "shopping-basket", "خرید", 1], ["acc", "wallet", "حساب"], ["me", "user", "من"]],
+  helper: [["home", "house", "خانه"], ["stall", "shopping-basket", "خرید", 1], ["me", "user", "من"]],
+  driver: [["dpay", "wallet", "درآمد"], ["dhome", "truck", "بار", 1], ["me", "user", "من"]],
+  shop: [["sacc", "wallet", "حساب"], ["shome", "shopping-basket", "سفارش", 1], ["me", "user", "من"]],
+  vendor: [["vacc", "wallet", "طلب"], ["vhome", "store", "امروز", 1], ["me", "user", "من"]],
   admin: [["ahome", "shield-check", "مدیریت"], ["me", "user", "من"]],
 };
-const nav = (p) => `<nav class="nav">${NAV[p.role].map(([s, i, t]) => `<button data-a="tab:${s}" ${p.s === s ? 'aria-current="page"' : `aria-label="${t}"`}>${ic(i)}${p.s === s ? t : ""}</button>`).join("")}</nav>`;
+const nav = (p) => { const n = NAV[p.role], k = n.some((x) => x[3]), c = /buyer|helper/.test(p.role) ? left().length : 0; return `<nav class="nav ${k ? "k" : ""}">${n.map(([s, i, t, m]) => `<button data-a="tab:${s}" ${m ? 'class="c"' : ""} ${p.s === s ? 'aria-current="page"' : ""}><span>${ic(i)}${m && c ? `<u>${fa(c)}</u>` : ""}</span>${t}</button>`).join("")}</nav>`; };
 const scr = (h, c = "") => `<div class="scr ${c}">${h}</div>`;
 const page = (p, h, c = "") => scr(h, "nv " + c) + nav(p);
 const foot = (h) => `<div class="foot">${h}</div>`;
@@ -165,7 +166,7 @@ const V = {
     const now = n.length ? [`${fa(n.length)} قلم مانده`, "شروع خرید", "tab:stall", k] : r.length && !h ? ["بار آماده است", "درخواست وانت", "go:send", 1] : t && !h ? [t.st === "search" ? "منتظر راننده" : "بار در راه است", "دیدن وانت", `go:track:${t.id}`, 1] : h ? ["خریدی نمانده", "دیدن خریدها", "tab:stall", 1] : ["لیستی نمانده", "بستن حساب امشب", "go:night", 0];
     return page(p, `<div class="head"><span class="av">${h ? "د" : "ا"}</span><h1>${h ? "دستیار امیر" : "سلام امیر"}<small>${S.closed && !h ? "حساب امشب بسته شد" : `${fa(ls.length)} لیست برای امشب`}</small></h1>${ask("home")}${h ? "" : `<button class="rb" data-a="sheet:bell" aria-label="خبرها">${ic("bell")}${is.length ? `<u class="n">${fa(is.length)}</u>` : ""}</button>`}</div>
     <button class="hero" data-a="${now[2]}"><span class="tag">امشب</span><span class="big">${now[0]}</span>${load(now[3])}<span class="gl"><span class="g">${bar(now[3])}<span class="row"><b>${now[1]}</b><span>${fa(kgOf(ls.map((l) => l.id)))} کیلو</span></span></span><span class="rb">${ic("arrow-left")}</span></span></button>
-    ${h ? "" : `<div class="quick"><button data-a="new"><span>${ic("plus")}</span>لیست</button><button data-a="go:send"><span>${ic("truck")}</span>وانت</button><button data-a="go:night"><span>${ic("receipt-text")}</span>تسویه</button><button data-a="go:prices"><span>${ic("trending-up")}</span>قیمت‌ها</button></div>`}
+    ${h ? "" : `<div class="quick"><button data-a="new"><span>${ic("plus")}</span>لیست</button><button data-a="go:send"><span>${ic("truck")}</span>وانت</button><button data-a="go:night"><span>${ic("receipt-text")}</span>تسویه</button><button data-a="go:report"><span>${ic("chart-column")}</span>گزارش</button></div>`}
     ${t && !h && n.length + r.length ? `<button class="card row" data-a="go:track:${t.id}"><span class="av">${ic("truck")}</span><span class="g"><b>لیست ${nm(L(t.lists[0]).n)}</b><span class="sub">${t.st === "search" ? "منتظر راننده" : loaded(t) ? "در راه مشتری" : "در حال بارگیری"}</span></span>${ic("chevron-left", "s")}</button>` : ""}
     <h2>لیست‌ها</h2>${ls.map((l) => { const c = S.customers[l.c], m = l.items.filter(([q, x]) => got(l.id, q) < x).length; return `<button class="card lc" data-a="go:list:${l.id}"><span class="nm">${nm(l.n)}</span><span><b>${nm(c.n)}</b><span class="pics">${l.items.slice(0, 5).map(([q]) => pic(q, "")).join("")}</span></span><span class="tag ${m ? "" : "good"}">${stage(l) === 2 ? "در راه" : m ? `${fa(m)} مانده` : "کامل"}</span>${bar(ratio(l))}</button>`; }).join("") || `<div class="card empty">${pic("crate", "")}<b>لیستی ندارید</b></div>`}`);
   },
@@ -242,7 +243,7 @@ const V = {
     ${un ? `<button class="card w row" data-a="sheet:bell">${ic("clock")}<span class="g">${fa(un)} خرید قیمت ندارد و در جمع نیست</span>${ic("chevron-left", "s")}</button>` : ""}${wait ? `<div class="card row">${ic("circle-alert")}<span class="g">${fa(wait)} خرید هنوز تأیید نشده</span></div>` : ""}
     ${btn("csv", `${ic("file-spreadsheet")}گرفتن فایل اکسل`, "w")}`) + foot(btn("shut", S.closed ? "حساب بسته شد" : "بستن حساب امشب", "", S.closed ? "disabled" : ""));
   },
-  prices: () => scr(back("قیمت امروز", "تومان برای هر کیلو") + `<div class="card rows">${Object.entries(P).map(([k, x]) => `<button class="row" data-a="sheet:trend:${k}">${pic(k)}<span class="g"><b>${x.n}</b><span class="sub">${S.vendors[cheapest(k)] && sellers(k).length ? S.vendors[cheapest(k)].n : ""}</span></span><span style="text-align:left"><span class="num">${fa(priceOf(k, cheapest(k)))}</span><span class="sub ${x.d > 0 ? "bad" : x.d < 0 ? "ok" : ""}">${x.d ? `${fa(Math.abs(x.d))}٪ ${x.d > 0 ? "گران‌تر" : "ارزان‌تر"}` : "بدون تغییر"}</span></span></button>`).join("")}</div>`),
+  prices: (p) => page(p, `<div class="head"><h1>قیمت امروز<small>تومان برای هر کیلو</small></h1></div><div class="card rows">${Object.entries(P).map(([k, x]) => `<button class="row" data-a="sheet:trend:${k}">${pic(k)}<span class="g"><b>${x.n}</b><span class="sub">${S.vendors[cheapest(k)] && sellers(k).length ? S.vendors[cheapest(k)].n : ""}</span></span><span style="text-align:left"><span class="num">${fa(priceOf(k, cheapest(k)))}</span><span class="sub ${x.d > 0 ? "bad" : x.d < 0 ? "ok" : ""}">${x.d ? `${fa(Math.abs(x.d))}٪ ${x.d > 0 ? "گران‌تر" : "ارزان‌تر"}` : "بدون تغییر"}</span></span></button>`).join("")}</div>`),
   report: () => {
     const by = Object.keys(P).map((k) => [k, sum(S.buys.filter((b) => b.p === k), amt)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]), m = by.length ? by[0][1] : 1;
     return scr(back("بیشترین خریدها") + `<div class="card stack">${by.map(([k, a]) => `<div class="row">${pic(k)}<span class="g stack" style="gap:6px"><span class="row"><b class="g">${P[k].n}</b><span class="num">${mil(a)}</span></span>${bar(a / m)}</span></div>`).join("")}</div>`);
@@ -256,7 +257,7 @@ const V = {
   me: (p) => {
     const b = p.role === "buyer", w = { buyer: "امیر صالحی", helper: "دستیار امیر", driver: S.drivers.f.n, shop: S.customers.h.n, vendor: S.vendors.a.n, admin: "مدیر باربارکن" }[p.role];
     return page(p, `<div class="head"><span class="av">${w[0]}</span><h1>${w}<small>${ROLES[p.role]}</small></h1></div>
-    ${b ? `<div class="card rows">${link("go:prices", "trending-up", "قیمت امروز")}${link("go:report", "chart-column", "بیشترین خریدها")}${link("go:helper", "user-cog", "دستیار خرید")}${link("go:plans", "crown", "اشتراک", "۹ روز مانده")}</div>` : ""}
+    ${b ? `<div class="card rows">${link("tab:prices", "trending-up", "قیمت امروز")}${link("go:report", "chart-column", "بیشترین خریدها")}${link("go:helper", "user-cog", "دستیار خرید")}${link("go:plans", "crown", "اشتراک", "۹ روز مانده")}</div>` : ""}
     ${p.role === "driver" ? `<div class="card rows">${line("id-card", "پلاک", plate(S.drivers.f.pl))}${line("star", "امتیاز", fa(S.drivers.f.star))}</div>` : ""}
     <div class="card rows">${sw("lg", p.lg, "type", "نوشتهٔ درشت‌تر")}${b ? sw("offline", S.off, "wifi-off", "آزمایش بدون اینترنت") : ""}</div>
     <div class="card rows">${link("sheet:support", "headphones", "پشتیبانی")}${b ? link("sheet:invite", "gift", "دعوت همکار") : ""}</div>
@@ -509,7 +510,7 @@ const draw = () => {
     const h = html(p); if (h === p.last) { p.in = p.shin = 0; continue; }
     const sc = [...p.el.querySelectorAll(BOX)].map((e) => [e.className, e.scrollTop, e.scrollLeft]), act = p.el.contains(document.activeElement) ? document.activeElement : null, fid = act && act.id, da = act && act.dataset.a, sel = act && /^(INPUT|TEXTAREA)$/.test(act.tagName) && act.type !== "file" ? act.selectionStart : null;
     p.el.innerHTML = p.last = h;
-    if (p.in) p.el.querySelectorAll(".scr").forEach((e) => e.classList.add("in"));
+    if (p.in) p.el.querySelectorAll(".scr,.nav").forEach((e) => e.classList.add("in"));
     if (p.shin) p.el.querySelectorAll(".sheet").forEach((e) => e.classList.add("in"));
     if (!p.in) p.el.querySelectorAll(BOX).forEach((e, i) => { if (sc[i] && sc[i][0] === e.className) { e.scrollTop = sc[i][1]; e.scrollLeft = sc[i][2]; } });
     if (p.shin) { const s = p.el.querySelector(".sheet [data-a=close]"); if (s) s.focus({ preventScroll: true, focusVisible: false }); }
