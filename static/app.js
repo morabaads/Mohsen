@@ -153,9 +153,9 @@ const buyRow = (p, x, v, tag) => {
 
 /* ---------- screens ---------- */
 const V = {
-  hi: () => scr(`<h1>بار میدان،<br>بدون کاغذ</h1><div class="pic">${["orange", "grape", "tomato", "banana", "apple"].map((x, i) => pic(x, `fl f${i}`)).join("")}${pic("vanfront", "vn")}</div><div class="two">
+  hi: (p) => `<div class="scr tour"><section class="wel"><h1>بار میدان،<br>بدون کاغذ</h1><div class="pic">${["orange", "grape", "tomato", "banana", "apple"].map((x, i) => pic(x, `fl f${i}`)).join("")}${pic("vanfront", "vn")}</div><div class="two">
     <button data-a="as:buyer">${ic("clipboard-list")}خریدار میدان</button><button data-a="as:driver">${ic("truck")}رانندهٔ وانت</button>
-    <button data-a="as:shop">${ic("shopping-basket")}مغازه‌دار</button><button data-a="as:vendor">${ic("store")}بارفروش</button></div>`, "wel"),
+    <button data-a="as:shop">${ic("shopping-basket")}مغازه‌دار</button><button data-a="as:vendor">${ic("store")}بارفروش</button></div></section>${tour(p)}</div>`,
   login: (p) => scr(back("ورود") + `<div class="lg">${pic("crate", "")}</div>` + (p.f.sent
     ? `<label class="fld"><span>کدی که پیامک شد</span><input class="cd" data-f="otp" id="${p.k}-otp" inputmode="numeric" maxlength="4" autocomplete="one-time-code" value="${esc(p.f.otp ?? "۱۲۳۴")}"></label>${btn("enter", "ورود")}${btn("otpback", "تغییر شماره", "w")}`
     : `<label class="fld"><span>شمارهٔ موبایل</span><input data-f="mob" id="${p.k}-mob" inputmode="tel" dir="ltr" value="${esc(p.f.mob ?? "۰۹۱۲۰۰۰۰۰۹۰")}"></label>${btn("otp", "دریافت کد")}`)
@@ -388,12 +388,21 @@ const A = {
     go(p, s, "", { ls, top: ls[0], v: Object.keys(VEH).find((k) => VEH[k].cap >= kg) || "v3", who: "f" });
   },
   tab: (p, s) => root(p, s),
-  as: (p, r) => { p.role = r; go(p, "login"); },
+  as: (p, r) => { p.role = r; p.tour = null; go(p, "login"); },
+  /* the presentation: open a real screen, then come back to the same place */
+  tr: (p, r) => { p.f.tr = r; },
+  jump: (p, to) => { const b = p.el.querySelector(".scr"), e = document.getElementById(`${p.k}-${to}`); b.scrollTo({ top: e ? b.scrollTop + e.getBoundingClientRect().top - b.getBoundingClientRect().top : 0, behavior: calm.matches ? "auto" : "smooth" }); },
+  look: (p, r, s, a) => {
+    const t = { f: p.f, y: p.el.querySelector(".scr").scrollTop }; p.role = r; root(p, HOME[r]);
+    if (s === "new") A.new(p); else if (NAV[r].some((x) => x[0] === s)) root(p, s); else A.go(p, s, a);
+    p.tour = t;
+  },
+  intro: (p) => { const t = p.tour; root(p, "hi"); p.tour = null; if (t) { p.f = t.f; p.y = t.y; } },
   otp: (p) => { if (!/^09\d{9}$/.test(en(p.f.mob ?? "09120000090"))) return toast(p, "شماره درست نیست"); p.f.sent = 1; },
   otpback: (p) => { p.f.sent = 0; },
   enter: (p) => root(p, HOME[p.role]),
   role: (p, r) => { p.role = r; root(p, HOME[r]); },
-  out: (p) => root(p, "hi"),
+  out: (p) => { p.tour = null; root(p, "hi"); },
   reset: () => { S = seed(); for (const k in pos) delete pos[k]; phones.forEach((q) => { root(q, HOME[q.role]); toast(q, "از اول شروع شد"); }); },
   lg: (p) => { p.lg = !p.lg; },
   offline: (p) => { S.off = !S.off; if (!S.off) { const n = S.buys.filter((b) => b.q).length; S.buys.forEach((b) => delete b.q); if (n) toast(p, `${fa(n)} خرید ارسال شد`); } },
@@ -478,10 +487,90 @@ const F = {
   code: (p) => { const t = S.trips.find((x) => x.st === "go" && x.who === "f"); if (en(p.f.code || "") !== stops(t)[t.i].code) { p.f.err = 1; return; } p.f = {}; next(t); p.in = 1; if (t.st === "done") toast(p, `${mil(t.price)} تومان درآمد`); },
 };
 
+/* ---------- the presentation under the welcome page ---------- */
+// role: [title, one line, screen to show, [icon, title, what you do there, where it opens]]
+const TOUR = {
+  buyer: ["خریدار میدان", "برای چند مغازه خرید می‌کند و همه‌چیز را از اینجا می‌گرداند.", "home", [
+    ["house", "خانه", "کار بعدی، لیست‌های امشب و خبرها", "home"],
+    ["clipboard-list", "لیست جدید", "پیام مشتری را می‌چسباند و لیست ساخته می‌شود", "new"],
+    ["shopping-basket", "خرید از بارفروش", "هر چه خرید، با یک دکمه ثبت می‌کند", "at:a"],
+    ["qr-code", "برچسب جعبه", "شمارهٔ لیست، نام مشتری و کد روی هر بار", "labels:l1"],
+    ["truck", "درخواست وانت", "وزن بار، وانت مناسب و کرایه را می‌بیند", "send"],
+    ["navigation", "دنبال‌کردن وانت", "می‌بیند بار کجاست و کی می‌رسد", "track"],
+    ["wallet", "حساب", "بدهی به بارفروش و طلب از مشتری", "acc"],
+    ["receipt-text", "حساب امشب", "سود، پرداخت‌ها و کرایه، با فایل اکسل", "night"],
+    ["trending-up", "قیمت امروز", "قیمت هر جنس و نمودار هفت روز", "prices"],
+    ["chart-column", "بیشترین خریدها", "چه چیزی بیشتر خریده شده است", "report"],
+    ["notebook-pen", "دفتر قدیمی", "حساب‌های کاغذی را یک‌جا وارد می‌کند", "book"]]],
+  helper: ["دستیار خرید", "در میدان خرید می‌کند، ولی قیمت و سود را نمی‌بیند.", "stall", [
+    ["house", "خانه", "لیست‌های امشب و تعداد مانده", "home"],
+    ["route", "مسیر خرید", "بارفروش‌ها به ترتیب مسیر میدان", "stall"],
+    ["shopping-basket", "ثبت خرید", "جنس و تعداد، بدون مبلغ", "at:a"]]],
+  driver: ["رانندهٔ وانت", "بار را قبول می‌کند، می‌برد و کرایه‌اش را می‌گیرد.", "dhome", [
+    ["truck", "بار جدید", "کرایه، وزن و مسیر را می‌بیند؛ قبول یا رد", "dhome"],
+    ["camera", "برداشت و تحویل", "بعد از قبول: عکس بار و کد تحویل", ""],
+    ["wallet", "درآمد", "درآمد هر روز هفته", "dpay"],
+    ["id-card", "ثبت‌نام راننده", "نوع وانت، نام، پلاک و مدارک", "join"]]],
+  shop: ["مغازه‌دار", "سفارش می‌دهد و تا رسیدن بار، وضعیت را می‌بیند.", "shome", [
+    ["shopping-basket", "سفارش", "روی عکس میوه می‌زند، یا «مثل همیشه»", "shome"],
+    ["map-pin", "در راه", "وقتی بار راه افتاد: جای وانت و کد تحویل", ""],
+    ["triangle-alert", "کم یا خراب", "بعد از تحویل، کسری را اعلام می‌کند", ""],
+    ["wallet", "حساب من", "بدهی، پرداخت‌ها و ریز خریدها", "sacc"]]],
+  vendor: ["بارفروش", "خریدها را تأیید می‌کند و طلبش را می‌بیند.", "vhome", [
+    ["check", "تأیید خرید", "هر خرید را می‌بیند: درست است یا اشتباه", "vhome"],
+    ["trending-up", "قیمت امروز", "قیمت جنس‌هایش را با + و − عوض می‌کند", "vhome"],
+    ["file-text", "رسید خرید", "با یک لینک، بدون نصب اپ", "rcpt:b3"],
+    ["wallet", "طلب", "طلب از خریدار و پول‌های رسیده", "vacc"]]],
+  admin: ["مدیر", "کل کار را زیر نظر دارد.", "ahome", [
+    ["chart-column", "آمار امشب", "لیست‌ها، خریدهای تأییدشده و راننده‌ها", "ahome"],
+    ["id-card", "راننده‌های جدید", "پلاک را می‌بیند و تأیید یا رد می‌کند", "ahome"],
+    ["crown", "اشتراک‌ها", "روزهای مانده و تمدید", "ahome"]]],
+};
+const NIGHT = [
+  ["shopping-basket", "سفارش", "مغازه‌دار سفارش می‌دهد، یا خریدار پیام او را در اپ می‌چسباند."],
+  ["list-checks", "خرید", "خریدار حجره به حجره می‌رود و هر خرید را با یک دکمه ثبت می‌کند."],
+  ["handshake", "تأیید", "بارفروش همان خرید را می‌بیند و تأیید می‌کند."],
+  ["truck", "وانت", "راننده بار را قبول می‌کند و خریدار و مغازه‌دار می‌بینند کجاست."],
+  ["key-round", "تحویل", "مغازه‌دار کد را می‌دهد. اگر چیزی کم بود، همان‌جا اعلام می‌کند."],
+  ["receipt-text", "تسویه", "بدهی، طلب و سود شب، آماده و بدون ماشین‌حساب."],
+];
+const SMART = [
+  ["message-square-text", "خواندن پیام", "«۳۰ کارتن موز، ۵ کیسه پیاز» خودش لیست می‌شود."],
+  ["circle-alert", "قیمت عجیب", "یک صفر اضافه بزنید، قبل از ثبت خبر می‌دهد."],
+  ["route", "ترتیب مسیر", "بارفروش‌ها به ترتیب راه میدان چیده می‌شوند."],
+  ["truck", "وانت مناسب", "وزن بار را جمع می‌زند و وانت را پیشنهاد می‌دهد."],
+  ["users", "بار مشترک", "با بار دیگران فرستاده می‌شود و کرایه کمتر است."],
+  ["undo-2", "برگرداندن", "خرید اشتباه با یک دکمه برمی‌گردد."],
+  ["wifi-off", "بدون اینترنت", "خرید ثبت می‌شود و بعداً فرستاده می‌شود."],
+  ["type", "نوشتهٔ درشت", "برای چشم‌های خسته، همه‌چیز بزرگ‌تر می‌شود."],
+];
+/* a real screen of the app, shrunk; it cannot be touched */
+const mini = (role, s) => `<div class="t-ph" inert aria-hidden="true"><div>${V[s]({ ...mk("mini", role, s) })}</div></div>`;
+const tour = (p) => {
+  const r = p.f.tr || "buyer", [t, d, s, rows] = TOUR[r], last = S.trips[S.trips.length - 1];
+  const h2 = (a, b) => `<div class="t-h"><h2>${a}</h2><p>${b}</p></div>`;
+  return `<section class="t-in" id="${p.k}-in"><button class="t-cue" data-a="jump:in">معرفی کامل اپ${ic("chevron-left")}</button>
+    ${h2("از سفارش مغازه تا تسویهٔ حساب", "باربارکن کار شبانهٔ میدان میوه و تره‌بار را در یک اپ جمع می‌کند.")}
+    <div class="t-n"><div><b>${fa(Object.keys(TOUR).length)}</b>نقش</div><div><b>${fa(Object.keys(V).length - 1)}</b>صفحه</div><div><b>${fa(NIGHT.length)}</b>قدم تا تسویه</div></div></section>
+  <section>${h2("یک شب کار با باربارکن", "همه روی یک لیست کار می‌کنند و هر تغییر را همان لحظه می‌بینند.")}
+    <div class="t-van">${pic("load3", "")}</div><ol class="t-st">${NIGHT.map(([i, a, b]) => `<li><span>${ic(i)}</span><div><b>${a}</b><p>${b}</p></div></li>`).join("")}</ol></section>
+  <section id="${p.k}-roles">${h2("هر نفر چه می‌بیند؟", "نقش را انتخاب کنید و هر صفحه را باز کنید.")}
+    <div class="chips">${Object.entries(TOUR).map(([k, x]) => chip(`tr:${k}`, k === r, x[0])).join("")}</div>
+    <div class="t-r"><div class="t-stage">${mini(r, s)}</div><h3>${t}</h3><p>${d}</p>${btn(`look:${r}:${HOME[r]}`, `ورود به‌عنوان ${t}`, "y")}</div>
+    <div class="card rows">${rows.map(([i, a, b, to]) => { const o = to === "track" ? (last ? `track:${last.id}` : "send") : to, c = `<span class="av">${ic(i)}</span><span class="g"><b>${a}</b><span class="sub">${b}</span></span>`; return o ? `<button class="row" data-a="look:${r}:${o}">${c}${ic("chevron-left", "s")}</button>` : `<div class="row">${c}</div>`; }).join("")}</div></section>
+  <section>${h2("خودش انجام می‌دهد", "تا کاربر کمتر بنویسد و کمتر اشتباه کند.")}
+    <div class="t-g">${SMART.map(([i, a, b]) => `<div class="card">${ic(i)}<b>${a}</b><p>${b}</p></div>`).join("")}</div></section>
+  <section>${h2("درآمد اپ", "از اشتراک ماهانهٔ خریدارها. مبلغ‌ها نمونه‌اند.")}
+    <div class="card rows">${PLANS.map((x) => `<div class="row"><span class="av">${ic("crown")}</span><span class="g"><b>${x.n}</b><span class="sub">${x.a}، ${x.b}</span></span><span class="num">${fa(x.price)} هزار</span></div>`).join("")}</div>${btn("look:buyer:plans", "دیدن صفحهٔ اشتراک", "w")}</section>
+  <section>${h2("این نسخه تا کجا آماده است؟", "همهٔ صفحه‌ها کار می‌کنند. نام‌ها و عددها نمونه‌اند.")}
+    <div class="card rows">${[["message-square-text", "پیامک ورود"], ["phone", "تماس و پشتیبانی"], ["map-pin", "نقشهٔ واقعی"], ["wallet", "پرداخت بانکی"], ["shield-check", "ذخیره روی سرور"]].map(([i, a]) => `<div class="row">${ic(i)}<b class="g">${a}</b><span class="tag o">در اجرا وصل می‌شود</span></div>`).join("")}</div></section>
+  <section class="t-end">${pic("crate", "")}<h2>خودتان امتحان کنید</h2><p>هر دکمه‌ای را بزنید؛ چیزی خراب نمی‌شود.</p>${btn("look:buyer:home", "شروع با خریدار", "y")}${btn("jump:top", "برگشت به بالا", "w")}</section>`;
+};
+
 /* ---------- drawing ---------- */
 const html = (p) => {
   const q = S.buys.filter((b) => b.q).length, msg = p.t ? `<div class="toast" role="status"><span>${ic("check")}</span><span>${esc(p.t)}</span>${p.un ? `<button data-a="undo">${ic("undo-2", "s")}برگردان</button>` : ""}</div>` : "";
-  return (S.off && p.role === "buyer" ? `<div class="strip">${ic("wifi-off", "s")}بدون اینترنت${q ? `، ${fa(q)} خرید در صف` : ""}</div>` : "") + V[p.s](p)
+  return (p.tour && p.s !== "hi" ? `<button class="strip t-bk" data-a="intro">${ic("chevron-right", "s")}برگشت به معرفی</button>` : "") + (S.off && p.role === "buyer" ? `<div class="strip">${ic("wifi-off", "s")}بدون اینترنت${q ? `، ${fa(q)} خرید در صف` : ""}</div>` : "") + V[p.s](p)
     + (p.sh ? `<button class="veil" data-a="close" aria-label="بستن" tabindex="-1"></button><div class="sheet" role="dialog" aria-modal="true">${X[p.sh[0]](p, p.sh[1])}${msg}</div>` : msg);
 };
 const pos = {};
@@ -516,6 +605,7 @@ const draw = () => {
     if (!p.in) p.el.querySelectorAll(BOX).forEach((e, i) => { if (sc[i] && sc[i][0] === e.className) { e.scrollTop = sc[i][1]; e.scrollLeft = sc[i][2]; } });
     if (p.shin) { const s = p.el.querySelector(".sheet [data-a=close]"); if (s) s.focus({ preventScroll: true, focusVisible: false }); }
     else if (act) { const e = fid ? document.getElementById(fid) : da && p.el.querySelector(`[data-a="${CSS.escape(da)}"]`); if (e) { e.focus({ preventScroll: true }); if (sel !== null && e.setSelectionRange) e.setSelectionRange(sel, sel); } }
+    if (p.y) { p.el.querySelector(".scr").scrollTop = p.y; p.y = 0; }
     p.in = p.shin = 0;
   }
   document.querySelectorAll(".map").forEach(place);
@@ -564,9 +654,11 @@ addEventListener("keydown", (e) => {
   else if (p.f.on && /^[0-9۰-۹]$|^Backspace$/.test(e.key) && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); A.key(p, e.key === "Backspace" ? "del" : en(e.key)); draw(); }
 });
 addEventListener("resize", layout);
+document.querySelector(".top button").addEventListener("click", () => { A.out(phones[0]); draw(); });
 
 /* when no driver phone is on screen (or the driver declined), the trip moves by itself */
 setInterval(() => {
+  if (phones.every((p) => !p.el || p.s === "hi")) return;
   const manned = phones.some((p) => p.el && p.role === "driver"); let ch = false;
   for (const t of S.trips) {
     if (t.st === "done" || (manned && !t.no)) continue;
@@ -583,6 +675,6 @@ const start = (d) => {
   layout();
 };
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ ver: VER, S, ph: phones.map(({ k, role, s, a, f, h, sh, lg }) => ({ k, role, s, a, f, h, sh, lg, t: "", un: "" })) }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ ver: VER, S, ph: phones.map(({ k, role, s, a, f, h, sh, lg, tour }) => ({ k, role, s, a, f, h, sh, lg, tour, t: "", un: "" })) }));
 hot && hot.ready ? hot.ready(start) : start(null);
 }
